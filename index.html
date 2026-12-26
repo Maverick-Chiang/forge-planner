@@ -1496,7 +1496,7 @@ body {
         <option value="done">Done</option>
         <option value="late">Late</option>
       </select>
-      <button class="btn" id="btn-smart-import" title="智慧文字匯入計畫" style="padding:5px 9px;font-size:11px">✨ 匯入</button>
+      <button class="btn" id="btn-smart-import" title="智慧文字匯入計畫" style="padding:5px 9px;font-size:11px">智慧匯入</button>
       <button class="icon-btn" id="btn-toggle-all" title="Expand / Collapse All">
         <svg id="toggle-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l5 5 5-5"/></svg>
       </button>
@@ -1778,44 +1778,33 @@ body {
 
 <!-- Smart Plan Importer Modal -->
 <div class="modal-bg" id="m-smart-import">
-  <div class="modal" style="max-width:640px">
+  <div class="modal" style="max-width:600px">
     <div class="modal-head">
-      <span>✨ 智慧計畫拆解匯入（純本機規則）</span>
+      <span>智慧匯入</span>
       <button class="icon-btn mc" data-m="m-smart-import" style="border:none;font-size:15px;color:var(--tx-3)">✕</button>
     </div>
     <div class="modal-body">
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <div class="fg" style="flex:2;min-width:180px">
-          <label class="fl">掛載起點（新任務要放在哪個階層下）</label>
-          <select class="fs" id="si-anchor"></select>
-        </div>
-        <div class="fg" style="flex:1;min-width:130px">
-          <label class="fl">基準日期（推算明天/下週）</label>
-          <input class="fi" type="date" id="si-base-date">
-        </div>
+      <div class="fg" style="margin-bottom:8px">
+        <label class="fl">直接貼上或輸入計畫內容（程式會自動區分層級、日期時間、項目與註記）</label>
+        <textarea class="ft" id="si-text" rows="11" placeholder="直接打字或貼上任何計畫即可，例如：
+目標：今年底完成轉職準備
+專案：作品集網站改版 12/27-1/5 // 主要是給面試官看
+第一階段：整理專案資料 12/27-12/29
+- 挑選三個代表作 明天 14:00-16:00
+  註：優先放近期有數據成果的
+  - 截圖並寫成果說明 12/28
+- 寫自我介紹與經歷 12/29
+第二階段：開發與上線 12/30-1/5
+- 完成首頁切版 12/30 20:00
+- 部署到 Vercel 1/3"></textarea>
       </div>
-      <div class="fg">
-        <label class="fl">貼上計畫文字（支援縮排、#標題、1.編號、-條列、12/28-1/3、明天 14:00-16:00）</label>
-        <textarea class="ft" id="si-text" rows="6" placeholder="範例：
-# 期末專題衝刺
-## 第一階段：資料整理 12/27-12/29
-- 收集文獻與案例 明天 14:00-16:00
-  - 下載參考論文
-  - 整理重點摘要 12/28
-## 第二階段：簡報製作 12/30-1/2
-- 完成架構草稿 12/30 20:00"></textarea>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px">
-        <span class="fl" style="margin:0">預覽拆解結果（可點擊改層級或編輯標題）</span>
-        <button type="button" class="btn" id="btn-si-parse" style="font-size:11px;padding:4px 10px">↻ 重新解析</button>
-      </div>
-      <div id="si-preview" class="si-preview-list">
-        <div style="padding:14px;text-align:center;color:var(--tx-3);font-size:12px">貼上文字後將自動解析層級與時間…</div>
+      <div id="si-summary" style="font-size:12px;color:var(--tx-2);background:var(--bg);border:var(--border);border-radius:var(--radius-sm);padding:8px 12px;line-height:1.5">
+        輸入文字後將自動辨識結構與時間…
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn mc" data-m="m-smart-import">Cancel</button>
-      <button class="btn btn-primary" id="btn-si-commit">匯入全部</button>
+      <button class="btn mc" data-m="m-smart-import">取消</button>
+      <button class="btn btn-primary" id="btn-si-commit">自動分類並建立</button>
     </div>
   </div>
 </div>
@@ -4603,15 +4592,15 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// ─── Smart Rule-Based Plan Importer (No API Key) ──────────────────────────
+// ─── Smart Rule-Based Plan Importer (Zero-Friction Auto-Classifier) ───────
 var _siLevels = ['vision', 'objective', 'project', 'milestone', 'task', 'action'];
-var _siLevelLabels = {
-  vision: 'Vision 願景',
-  objective: 'Objective 目標',
-  project: 'Project 專案',
-  milestone: 'Milestone 里程碑',
-  task: 'Task 任務',
-  action: 'Action 行動'
+var _siLevelNames = {
+  vision: 'Vision',
+  objective: 'Objective',
+  project: 'Project',
+  milestone: 'Milestone',
+  task: 'Task',
+  action: 'Action'
 };
 var _siParsedItems = [];
 
@@ -4632,11 +4621,23 @@ function _siNormalizeDate(y, m, d, baseDateStr) {
   return yr + '-' + _siPad2(mo) + '-' + _siPad2(da);
 }
 
+function _siExtractInlineNote(raw) {
+  var s = raw;
+  var note = '';
+  // Inline separators: // , ｜ , | , 備註：, 註：, Note:
+  var sepRe = /\s+(?:\/\/|[｜|]|備註[:：]|註[:：]|說明[:：]|Note[:：])\s*(.+)$/i;
+  var m = s.match(sepRe);
+  if (m) {
+    note = m[1].trim();
+    s = s.slice(0, m.index).trim();
+  }
+  return { text: s, note: note };
+}
+
 function _siExtractDatesTimes(raw, baseDateStr) {
   var text = raw;
   var startDate = '', endDate = '', startTime = '', endTime = '', status = 'todo';
 
-  // Completion marker
   if (/^\s*(\[[xX✓✔]\]|[✓✔]|已完成[:：\s]*)/.test(text)) {
     status = 'done';
     text = text.replace(/^\s*(\[[xX✓✔]\]|[✓✔]|已完成[:：\s]*)/, '');
@@ -4644,7 +4645,6 @@ function _siExtractDatesTimes(raw, baseDateStr) {
     text = text.replace(/^\s*\[\s*\]\s*/, '');
   }
 
-  // Time range: 14:00-16:30 or 14:00~16:30
   var trRe = /\b(\d{1,2}):(\d{2})\s*[-~～至到]\s*(\d{1,2}):(\d{2})\b/;
   var trM = text.match(trRe);
   if (trM) {
@@ -4674,9 +4674,8 @@ function _siExtractDatesTimes(raw, baseDateStr) {
     }
   }
 
-  // Date range: YYYY-MM-DD ~ YYYY-MM-DD or MM/DD - MM/DD or M月D日-M月D日
   var drFullRe = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*[-~～至到]\s*(?:(\d{4})[\/\-])?(\d{1,2})[\/\-](\d{1,2})/;
-  var drShortRe = /\b(\d{1,2})[\/\-](\d{1,2})\s*[-~～至到]\s*(\d{1,2})[\/\-](\d{1,2})\b/;
+  var drShortRe = /(?:^|\s)(\d{1,2})[\/\-](\d{1,2})\s*[-~～至到]\s*(\d{1,2})[\/\-](\d{1,2})(?=\s|$|[,，。\)）])/;
   var drZhRe = /(\d{1,2})月(\d{1,2})[日號]?\s*[-~～至到]\s*(?:(\d{1,2})月)?(\d{1,2})[日號]?/;
 
   var mFull = text.match(drFullRe);
@@ -4716,7 +4715,6 @@ function _siExtractDatesTimes(raw, baseDateStr) {
       startDate = _siNormalizeDate(null, d3[1], d3[2], baseDateStr);
       text = text.replace(d3[0], ' ');
     } else {
-      // Relative dates: 今天, 明天, 後天, 下週一...
       var base = new Date((baseDateStr || today()) + 'T12:00:00');
       var relM = text.match(/(大後天|後天|明天|明日|今天|今日)/);
       if (relM) {
@@ -4749,245 +4747,263 @@ function _siExtractDatesTimes(raw, baseDateStr) {
   return { title: text, startDate: startDate, endDate: endDate, startTime: startTime, endTime: endTime, status: status };
 }
 
-function parseSmartPlan(rawText, anchorType, baseDateStr) {
-  var lines = (rawText || '').split(/\r?\n/);
-  var anchorIdx = anchorType === 'none' ? -1 : _siLevels.indexOf(anchorType);
-  var startIdx = Math.min(_siLevels.length - 1, anchorIdx + 1);
+function _siDetectExplicitLevel(text) {
+  var rules = [
+    { level: 'vision',    re: /^(?:願景|Vision|VIS)\s*[:：\-\]]\s*/i },
+    { level: 'objective', re: /^(?:目標|Objective|Goal|OBJ)\s*[:：\-\]]\s*/i },
+    { level: 'project',   re: /^(?:專案|計畫|計劃|Project|PROJ)\s*[:：\-\]]\s*/i },
+    { level: 'milestone', re: /^(?:里程碑|階段|Milestone|MS)\s*[:：\-\]]\s*/i },
+    { level: 'task',      re: /^(?:任務|Task|TSK)\s*[:：\-\]]\s*/i },
+    { level: 'action',    re: /^(?:行動|動作|待辦|Action|ACT)\s*[:：\-\]]\s*/i }
+  ];
+  for (var i = 0; i < rules.length; i++) {
+    if (rules[i].re.test(text)) {
+      return { level: rules[i].level, text: text.replace(rules[i].re, '').trim() };
+    }
+  }
+  return { level: null, text: text };
+}
 
-  var parsed = [];
+function _siGuessSemanticLevel(title, hasTime, hasDate, isBullet, indentLevel, minLvlIdx) {
+  var t = title;
+  if (/願景|人生方向|長期方向|成為一個/.test(t)) return Math.max(minLvlIdx, 0);
+  if (/目標|年度|季度|\bQ[1-4]\b|Goal|Objective/i.test(t)) return Math.max(minLvlIdx, 1);
+  if (/專案|計畫|計劃|網站|系統|開發|Project/i.test(t)) return Math.max(minLvlIdx, 2);
+  if (/第[一二三四五六七八九十\d]+[階段週周章]|階段|里程碑|Phase|Milestone|Week\s*\d+/i.test(t)) return Math.max(minLvlIdx, 3);
+  if (hasTime || /^\s*\[[ xX✓✔]?\]/.test(t) || /^(寄|寫|買|看|打電話|整理|確認|上傳|提交|練習|下載|截圖|預約|聯絡|回覆|檢查)/.test(t)) {
+    return Math.max(minLvlIdx, indentLevel >= 2 ? 5 : 4);
+  }
+  if (isBullet) return Math.max(minLvlIdx, 4);
+  return Math.max(minLvlIdx, 2);
+}
+
+function parseSmartPlanFromScratch(rawText, baseDateStr) {
+  var lines = (rawText || '').split(/\r?\n/);
   var rawNodes = [];
 
-  lines.forEach(function (orig) {
-    var line = orig.replace(/\t/g, '  ');
-    if (!line.trim()) return;
+  for (var i = 0; i < lines.length; i++) {
+    var orig = lines[i].replace(/\t/g, '  ');
+    var trimmed = orig.trim();
+    if (!trimmed) continue;
 
-    var trimmed = line.trim();
-    var indentSpaces = line.length - line.replace(/^ +/, '').length;
-    var depth = -1;
+    // Standalone note line attaches to the previous node
+    if (/^(?:註|備註|說明|Note|MEMO)\s*[:：]\s*/i.test(trimmed) || /^>\s+/.test(trimmed)) {
+      if (rawNodes.length) {
+        var noteTxt = trimmed.replace(/^(?:註|備註|說明|Note|MEMO)\s*[:：]\s*/i, '').replace(/^>\s+/, '').trim();
+        var prevNode = rawNodes[rawNodes.length - 1];
+        prevNode.note = prevNode.note ? (prevNode.note + '\n' + noteTxt) : noteTxt;
+      }
+      continue;
+    }
+
+    var indentSpaces = orig.length - orig.replace(/^ +/, '').length;
+    var indentLvl = Math.floor(indentSpaces / 2);
+    var isBullet = false;
+    var isHeading = false;
     var clean = trimmed;
 
-    // 1. Markdown headings (#, ##, ###)
     var hM = trimmed.match(/^(#{1,5})\s+(.+)$/);
     if (hM) {
-      depth = hM[1].length - 1;
+      isHeading = true;
+      indentLvl = hM[1].length - 1;
       clean = hM[2];
-    }
-    // 2. Bracketed section headers 【...】
-    else if (/^【[^】]+】/.test(trimmed)) {
-      depth = 0;
+    } else if (/^【[^】]+】/.test(trimmed)) {
+      isHeading = true;
       clean = trimmed.replace(/^【([^】]+)】\s*/, '$1 ');
-    }
-    // 3. Chinese numerals 一、 / （一）
-    else if (/^[一二三四五六七八九十]+、\s*/.test(trimmed)) {
-      depth = 0;
+    } else if (/^[一二三四五六七八九十]+、\s*/.test(trimmed)) {
+      isHeading = true;
       clean = trimmed.replace(/^[一二三四五六七八九十]+、\s*/, '');
-    }
-    else if (/^[（\(][一二三四五六七八九十]+\)[）\s]*/.test(trimmed)) {
-      depth = 1;
-      clean = trimmed.replace(/^[（\(][一二三四五六七八九十]+[）\)]\s*/, '');
-    }
-    // 4. Numbered list or bullets
-    else if (/^(\d+[\.\)）、]|[-*•→□])\s+/.test(trimmed)) {
-      var hasHeadings = rawNodes.some(function (n) { return n.kind === 'heading'; });
-      depth = Math.floor(indentSpaces / 2) + (hasHeadings ? 1 : 0);
+    } else if (/^(\d+[\.\)）、]|[-*•→□])\s+/.test(trimmed)) {
+      isBullet = true;
       clean = trimmed.replace(/^(\d+[\.\)）、]|[-*•→□])\s+/, '');
     }
-    // 5. Plain text line (check trailing colon grouping or indentation)
-    else {
-      var hasHeadings2 = rawNodes.some(function (n) { return n.kind === 'heading'; });
-      if (/[:：]$/.test(trimmed)) {
-        depth = Math.floor(indentSpaces / 2) + (hasHeadings2 ? 1 : 0);
-        clean = trimmed.replace(/[:：]$/, '');
-        rawNodes.push({ depth: depth, text: clean, kind: 'group' });
-        return;
-      }
-      var prev = rawNodes[rawNodes.length - 1];
-      if (prev && prev.kind === 'group') {
-        depth = prev.depth + 1;
-      } else {
-        depth = Math.floor(indentSpaces / 2) + (hasHeadings2 ? 1 : 0);
-      }
+
+    // Remove bracketed prefix like [目標] if present
+    clean = clean.replace(/^\[([^\]]+)\]\s*/, '$1：');
+
+    var inl = _siExtractInlineNote(clean);
+    clean = inl.text;
+
+    var exp = _siDetectExplicitLevel(clean);
+    clean = exp.text;
+
+    var isGroup = false;
+    if (/[:：]$/.test(clean) && !exp.level) {
+      isGroup = true;
+      clean = clean.replace(/[:：]$/, '').trim();
     }
 
-    rawNodes.push({ depth: depth, text: clean, kind: hM ? 'heading' : 'item' });
-  });
+    var meta = _siExtractDatesTimes(clean, baseDateStr);
+    if (!meta.title) continue;
 
-  if (!rawNodes.length) return [];
-
-  var minDepth = rawNodes.reduce(function (m, n) { return Math.min(m, n.depth); }, rawNodes[0].depth);
-  rawNodes.forEach(function (n) {
-    var relDepth = Math.max(0, n.depth - minDepth);
-    var lvlIdx = Math.min(_siLevels.length - 1, startIdx + relDepth);
-    var meta = _siExtractDatesTimes(n.text, baseDateStr);
-    if (!meta.title) return;
-    parsed.push({
-      level: _siLevels[lvlIdx],
+    rawNodes.push({
+      explicitLevel: exp.level,
+      indentLvl: indentLvl,
+      isBullet: isBullet,
+      isHeading: isHeading,
+      isGroup: isGroup,
       title: meta.title,
+      note: inl.note || '',
       startDate: meta.startDate,
       endDate: meta.endDate,
       startTime: meta.startTime,
       endTime: meta.endTime,
       status: meta.status
     });
-  });
+  }
 
-  return parsed;
+  if (!rawNodes.length) return [];
+
+  // Auto-assign hierarchy levels consistently from 0
+  var stack = []; // { indentLvl, lvlIdx }
+  var result = [];
+
+  for (var j = 0; j < rawNodes.length; j++) {
+    var n = rawNodes[j];
+    while (stack.length && n.indentLvl <= stack[stack.length - 1].indentLvl && !n.isBullet) {
+      stack.pop();
+    }
+    var minIdx = 0;
+    if (stack.length) {
+      if (n.indentLvl > stack[stack.length - 1].indentLvl) {
+        minIdx = Math.min(5, stack[stack.length - 1].lvlIdx + 1);
+      } else if (n.isBullet && stack[stack.length - 1].lvlIdx < 4) {
+        minIdx = Math.min(5, stack[stack.length - 1].lvlIdx + 1);
+      } else {
+        minIdx = stack[stack.length - 1].lvlIdx;
+      }
+    }
+
+    var lvlIdx;
+    if (n.explicitLevel) {
+      lvlIdx = _siLevels.indexOf(n.explicitLevel);
+      if (lvlIdx < 0) lvlIdx = 4;
+    } else {
+      lvlIdx = _siGuessSemanticLevel(n.title, !!n.startTime, !!n.startDate, n.isBullet, n.indentLvl, minIdx);
+      if (n.isGroup && lvlIdx >= 4) lvlIdx = Math.max(minIdx, 3);
+    }
+
+    if (n.isHeading || n.isGroup || n.explicitLevel || lvlIdx <= 3) {
+      // Pop same-or-deeper levels when a higher/equal heading appears
+      while (stack.length && stack[stack.length - 1].lvlIdx >= lvlIdx) {
+        stack.pop();
+      }
+      stack.push({ indentLvl: n.indentLvl, lvlIdx: lvlIdx });
+    } else if (!stack.length) {
+      stack.push({ indentLvl: n.indentLvl, lvlIdx: lvlIdx });
+    }
+
+    result.push({
+      level: _siLevels[lvlIdx],
+      title: n.title,
+      note: n.note,
+      startDate: n.startDate,
+      endDate: n.endDate,
+      startTime: n.startTime,
+      endTime: n.endTime,
+      status: n.status
+    });
+  }
+
+  return result;
 }
 
-function populateSmartAnchorSelect() {
-  var sel = document.getElementById('si-anchor');
-  if (!sel) return;
-  var opts = '<option value="none:">頂層（從 Vision 開始建立）</option>';
-  getVisions().forEach(function (v) {
-    opts += '<option value="vision:' + v.id + '">[Vision] ' + esc(v.title) + '</option>';
-  });
-  getObjectives().forEach(function (o) {
-    opts += '<option value="objective:' + o.id + '">[Objective] ' + esc(o.title) + '</option>';
-  });
-  getProjects().forEach(function (p) {
-    opts += '<option value="project:' + p.id + '">[Project] ' + esc(p.title) + '</option>';
-  });
-  getMilestones().forEach(function (m) {
-    opts += '<option value="milestone:' + m.id + '">[Milestone] ' + esc(m.title) + '</option>';
-  });
-  getTasks().forEach(function (t) {
-    opts += '<option value="task:' + t.id + '">[Task] ' + esc(t.title) + '</option>';
-  });
-  sel.innerHTML = opts;
-}
-
-function renderSmartPreview() {
-  var box = document.getElementById('si-preview');
-  if (!box) return;
+function updateSmartSummary() {
+  var sumEl = document.getElementById('si-summary');
+  var textEl = document.getElementById('si-text');
+  if (!sumEl || !textEl) return;
+  _siParsedItems = parseSmartPlanFromScratch(textEl.value, today());
   if (!_siParsedItems.length) {
-    box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--tx-3);font-size:12px">貼上文字後將自動解析層級與時間…</div>';
+    sumEl.textContent = '輸入文字後將自動辨識結構與時間…';
     return;
   }
-  box.innerHTML = _siParsedItems.map(function (it, idx) {
-    var lvlOpts = _siLevels.map(function (lv) {
-      return '<option value="' + lv + '"' + (it.level === lv ? ' selected' : '') + '>' + _siLevelLabels[lv] + '</option>';
-    }).join('');
-    var timeTag = '';
-    if (it.startDate || it.startTime) {
-      var dStr = it.startDate ? (it.endDate && it.endDate !== it.startDate ? fmtDate(it.startDate) + '–' + fmtDate(it.endDate) : fmtDate(it.startDate)) : '';
-      var tStr = it.startTime ? (it.endTime ? it.startTime + '–' + it.endTime : it.startTime) : '';
-      timeTag = '<span class="si-meta-tag">' + [dStr, tStr].filter(Boolean).join(' ') + '</span>';
-    }
-    var indentPx = Math.max(0, _siLevels.indexOf(it.level)) * 10;
-    return '<div class="si-row" style="padding-left:' + (8 + indentPx) + 'px">' +
-      '<select class="si-lvl-sel" data-si-idx="' + idx + '">' + lvlOpts + '</select>' +
-      '<input class="si-title-inp" data-si-title="' + idx + '" value="' + esc(it.title) + '">' +
-      timeTag +
-      '<button type="button" class="si-del-btn" data-si-del="' + idx + '" title="移除">✕</button>' +
-      '</div>';
-  }).join('');
-
-  box.querySelectorAll('[data-si-idx]').forEach(function (el) {
-    el.addEventListener('change', function () {
-      var i = parseInt(el.dataset.siIdx, 10);
-      if (_siParsedItems[i]) { _siParsedItems[i].level = el.value; renderSmartPreview(); }
-    });
+  var counts = {};
+  var dateCnt = 0, noteCnt = 0;
+  _siParsedItems.forEach(function (it) {
+    counts[it.level] = (counts[it.level] || 0) + 1;
+    if (it.startDate || it.startTime) dateCnt++;
+    if (it.note) noteCnt++;
   });
-  box.querySelectorAll('[data-si-title]').forEach(function (el) {
-    el.addEventListener('input', function () {
-      var i = parseInt(el.dataset.siTitle, 10);
-      if (_siParsedItems[i]) _siParsedItems[i].title = el.value;
-    });
-  });
-  box.querySelectorAll('[data-si-del]').forEach(function (el) {
-    el.addEventListener('click', function () {
-      var i = parseInt(el.dataset.siDel, 10);
-      _siParsedItems.splice(i, 1);
-      renderSmartPreview();
-    });
-  });
+  var parts = _siLevels
+    .filter(function (lv) { return counts[lv]; })
+    .map(function (lv) { return counts[lv] + ' ' + _siLevelNames[lv]; });
+  var extra = [];
+  if (dateCnt) extra.push(dateCnt + ' 筆時間');
+  if (noteCnt) extra.push(noteCnt + ' 筆註記');
+  sumEl.textContent = '將自動建立：' + parts.join(' · ') + (extra.length ? '（含 ' + extra.join('、') + '）' : '');
 }
 
-function runSmartParse() {
-  var anchorVal = (document.getElementById('si-anchor') || {}).value || 'none:';
-  var anchorType = anchorVal.split(':')[0] || 'none';
-  var baseDate = (document.getElementById('si-base-date') || {}).value || today();
-  var text = (document.getElementById('si-text') || {}).value || '';
-  _siParsedItems = parseSmartPlan(text, anchorType, baseDate);
-  renderSmartPreview();
+function _siFindExisting(colKey, parentId, title) {
+  var list = vals(store[colKey] || {});
+  for (var i = 0; i < list.length; i++) {
+    var x = list[i];
+    if ((x.title || '').trim() === title && (parentId === undefined || (x.parentId || x.projectId || null) === (parentId || null))) {
+      return x.id;
+    }
+  }
+  return null;
 }
 
 function commitSmartImport() {
+  updateSmartSummary();
   if (!_siParsedItems.length) {
-    showToastMsg('請先輸入計畫文字');
+    showToastMsg('請先輸入計畫內容');
     return;
   }
-  var anchorVal = (document.getElementById('si-anchor') || {}).value || 'none:';
-  var parts = anchorVal.split(':');
-  var anchorType = parts[0], anchorId = parts[1] || null;
 
   var ctx = { vision: null, objective: null, project: null, milestone: null, task: null };
-  if (anchorType !== 'none' && anchorId) {
-    ctx[anchorType] = anchorId;
-    if (anchorType === 'task' && store.tasks[anchorId]) {
-      var tObj = store.tasks[anchorId];
-      ctx.milestone = tObj.parentId || null;
-      if (ctx.milestone && store.milestones[ctx.milestone]) {
-        ctx.project = store.milestones[ctx.milestone].parentId || store.milestones[ctx.milestone].projectId || null;
-      }
-    } else if (anchorType === 'milestone' && store.milestones[anchorId]) {
-      ctx.project = store.milestones[anchorId].parentId || store.milestones[anchorId].projectId || null;
-    }
-  }
-
   var count = 0;
+
   _siParsedItems.forEach(function (it) {
     var title = (it.title || '').trim();
     if (!title) return;
     var lv = it.level;
     var newId = null;
+
     if (lv === 'vision') {
-      newId = createVision(title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      newId = _siFindExisting('visions', undefined, title) || createVision(title, it.note, it.startDate, it.endDate, it.startTime, it.endTime);
       ctx.vision = newId; ctx.objective = null; ctx.project = null; ctx.milestone = null; ctx.task = null;
     } else if (lv === 'objective') {
-      newId = createObjective(ctx.vision, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      newId = _siFindExisting('objectives', ctx.vision, title) || createObjective(ctx.vision, title, it.note, it.startDate, it.endDate, it.startTime, it.endTime);
       ctx.objective = newId; ctx.project = null; ctx.milestone = null; ctx.task = null;
     } else if (lv === 'project') {
-      newId = createProject(ctx.objective, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      newId = _siFindExisting('projects', ctx.objective, title) || createProject(ctx.objective, title, it.note, it.startDate, it.endDate, it.startTime, it.endTime);
       ctx.project = newId; ctx.milestone = null; ctx.task = null;
     } else if (lv === 'milestone') {
-      newId = createMilestone(ctx.project, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      newId = _siFindExisting('milestones', ctx.project, title) || createMilestone(ctx.project, title, it.note, it.startDate, it.endDate, it.startTime, it.endTime);
       ctx.milestone = newId; ctx.task = null;
     } else if (lv === 'task') {
-      newId = createTask(ctx.milestone || ctx.project, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      newId = createTask(ctx.milestone || ctx.project, title, it.note, it.startDate, it.endDate, it.startTime, it.endTime);
       ctx.task = newId;
     } else if (lv === 'action') {
-      newId = createAction(ctx.task, title, '', it.startDate, it.endDate, it.startTime, it.endTime, it.status || 'todo');
+      newId = createAction(ctx.task, title, it.note, it.startDate, it.endDate, it.startTime, it.endTime, it.status || 'todo');
     }
     if (newId) count++;
   });
 
+  var textEl = document.getElementById('si-text');
+  if (textEl) textEl.value = '';
+  _siParsedItems = [];
   closeModal('m-smart-import');
   render();
-  showToastMsg('已成功匯入 ' + count + ' 個項目');
+  showToastMsg('已自動分類並建立 ' + count + ' 個項目');
 }
 
 document.addEventListener('DOMContentLoaded', function () {
   var btnOpen = document.getElementById('btn-smart-import');
   if (btnOpen) btnOpen.addEventListener('click', function () {
-    populateSmartAnchorSelect();
-    var bd = document.getElementById('si-base-date');
-    if (bd && !bd.value) bd.value = today();
-    runSmartParse();
+    updateSmartSummary();
     openModal('m-smart-import');
+    setTimeout(function () {
+      var ta = document.getElementById('si-text');
+      if (ta) ta.focus();
+    }, 80);
   });
   var siText = document.getElementById('si-text');
-  if (siText) siText.addEventListener('input', runSmartParse);
-  var siAnchor = document.getElementById('si-anchor');
-  if (siAnchor) siAnchor.addEventListener('change', runSmartParse);
-  var siBase = document.getElementById('si-base-date');
-  if (siBase) siBase.addEventListener('change', runSmartParse);
-  var btnParse = document.getElementById('btn-si-parse');
-  if (btnParse) btnParse.addEventListener('click', runSmartParse);
+  if (siText) siText.addEventListener('input', updateSmartSummary);
   var btnCommit = document.getElementById('btn-si-commit');
   if (btnCommit) btnCommit.addEventListener('click', commitSmartImport);
 });
-
 </script>
 
 </body>

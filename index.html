@@ -1272,6 +1272,177 @@ body {
 }
 .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ══ RESPONSIVE MOBILE/DESKTOP + DARK MODE CONTRAST + SMART IMPORT ══════════ */
+/* Fix bottom-bar even distribution & centering on both mobile and desktop */
+.bottom-bar {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: stretch;
+  justify-items: stretch;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 2px;
+}
+.quick-btn {
+  flex: none !important;
+  min-width: 0;
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-right: var(--border);
+  border-radius: 8px;
+}
+.quick-btn:last-child { border-right: none; }
+
+@media (max-width: 639px) {
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .quick-btn {
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 6px 2px !important;
+    font-size: 10px !important;
+    line-height: 1.15;
+    border-right: none !important;
+  }
+  .quick-btn svg { width: 15px !important; height: 15px !important; flex-shrink: 0; }
+  .quick-btn span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 640px) {
+  .header-top, .app-nav, .sync-bar-wrap, .main {
+    max-width: 1080px !important;
+  }
+  .bottom-bar {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+    width: min(100%, 860px);
+    border-left: var(--border);
+    border-right: var(--border);
+    border-radius: 14px 14px 0 0;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -2px 16px rgba(0,0,0,0.06);
+  }
+  .quick-btn {
+    flex-direction: row !important;
+    gap: 6px !important;
+    padding: 8px 6px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Fix Night Mode contrast on Settings tabs and Primary/Secondary buttons */
+:root[data-theme="dark"] .settings-tab {
+  color: #98a1b3 !important;
+}
+:root[data-theme="dark"] .settings-tab:hover {
+  color: #e6e8ee !important;
+}
+:root[data-theme="dark"] .settings-tab.active {
+  color: #ffffff !important;
+  background: rgba(255,255,255,0.07) !important;
+  border-bottom-color: #ffffff !important;
+}
+:root[data-theme="dark"] .tab.active {
+  color: #ffffff !important;
+  background: #232836 !important;
+  border-color: #3a4256 !important;
+}
+:root[data-theme="dark"] .btn {
+  background: #1e2230;
+  color: #e6e8ee;
+  border-color: #343b4d;
+}
+:root[data-theme="dark"] .btn:hover,
+:root[data-theme="dark"] .btn:active {
+  background: #2b3144;
+  color: #ffffff;
+  border-color: #4a546d;
+}
+:root[data-theme="dark"] .btn-primary {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+:root[data-theme="dark"] .btn-primary:hover,
+:root[data-theme="dark"] .btn-primary:active {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+  border-color: #1d4ed8 !important;
+}
+
+/* Smart Import Modal & Preview Tree */
+.si-preview-list {
+  max-height: 260px;
+  overflow-y: auto;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  padding: 6px;
+}
+.si-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: var(--border);
+  font-size: 12.5px;
+}
+.si-row:last-child { border-bottom: none; }
+.si-lvl-sel {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: var(--border);
+  background: var(--card);
+  color: var(--tx-1);
+  flex-shrink: 0;
+}
+.si-title-inp {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--tx-1);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.si-title-inp:focus {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border-c);
+}
+.si-meta-tag {
+  font-size: 10.5px;
+  color: var(--tx-2);
+  background: var(--card);
+  border: var(--border);
+  padding: 2px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.si-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--tx-3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.si-del-btn:hover { color: #dc2626; background: rgba(220,38,38,0.1); }
+
 </style>
 </head>
 <body>
@@ -1325,6 +1496,7 @@ body {
         <option value="done">Done</option>
         <option value="late">Late</option>
       </select>
+      <button class="btn" id="btn-smart-import" title="智慧文字匯入計畫" style="padding:5px 9px;font-size:11px">✨ 匯入</button>
       <button class="icon-btn" id="btn-toggle-all" title="Expand / Collapse All">
         <svg id="toggle-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4l5 5 5-5"/></svg>
       </button>
@@ -1438,27 +1610,27 @@ body {
 <div class="bottom-bar">
   <button class="quick-btn" onclick="openCreateRoot('vis')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><path d="M7.5 15h5M8 17h4M10 1.5a5.5 5.5 0 00-3.2 10c.7.5 1.2 1.3 1.2 2v.5h4v-.5c0-.7.5-1.5 1.2-2A5.5 5.5 0 0010 1.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Vision
+    <span>Vision</span>
   </button>
   <button class="quick-btn" onclick="openCreateRoot('obj')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><g transform="rotate(45 10 10)"><path d="M10 1C7.5 1 5.5 3.5 5.5 7c0 2.2.9 4 2.2 5l.8 4h3l.8-4c1.3-1 2.2-2.8 2.2-5C14.5 3.5 12.5 1 10 1z" stroke-linejoin="round"/><circle cx="10" cy="5.5" r="1.2"/><path d="M7.5 16.5c-.5.6-1.5 1-1.5 1s.2-1 .6-1.6M12.5 16.5c.5.6 1.5 1 1.5 1s-.2-1-.6-1.6" stroke-linecap="round"/></g></svg>
-    Objective
+    <span>Objective</span>
   </button>
   <button class="quick-btn" onclick="openCreateRoot('proj')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><path d="M10 2l7 4v8l-7 4-7-4V6l7-4z" stroke-linejoin="round"/><path d="M10 10l7-4M10 10v8M10 10L3 6" stroke-linejoin="round"/></svg>
-    Project
+    <span>Project</span>
   </button>
   <button class="quick-btn" onclick="openCreateRoot('ms')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><path d="M4 14l6-9 6 9H4z" stroke-linejoin="round"/></svg>
-    Milestone
+    <span>Milestone</span>
   </button>
   <button class="quick-btn" onclick="openCreateRoot('task')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><circle cx="10" cy="10" r="8"/><path d="M6.5 10l2.5 2.5 4.5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    Task
+    <span>Task</span>
   </button>
   <button class="quick-btn" onclick="openCreateRoot('act')">
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" width="15" height="15"><path d="M11.5 2.5l-6 8h5l-1.5 7 7-9h-5z" stroke-linejoin="round" stroke-linecap="round"/></svg>
-    Action
+    <span>Action</span>
   </button>
 </div>
 
@@ -1604,6 +1776,49 @@ body {
   </div>
 </div>
 
+<!-- Smart Plan Importer Modal -->
+<div class="modal-bg" id="m-smart-import">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-head">
+      <span>✨ 智慧計畫拆解匯入（純本機規則）</span>
+      <button class="icon-btn mc" data-m="m-smart-import" style="border:none;font-size:15px;color:var(--tx-3)">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div class="fg" style="flex:2;min-width:180px">
+          <label class="fl">掛載起點（新任務要放在哪個階層下）</label>
+          <select class="fs" id="si-anchor"></select>
+        </div>
+        <div class="fg" style="flex:1;min-width:130px">
+          <label class="fl">基準日期（推算明天/下週）</label>
+          <input class="fi" type="date" id="si-base-date">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">貼上計畫文字（支援縮排、#標題、1.編號、-條列、12/28-1/3、明天 14:00-16:00）</label>
+        <textarea class="ft" id="si-text" rows="6" placeholder="範例：
+# 期末專題衝刺
+## 第一階段：資料整理 12/27-12/29
+- 收集文獻與案例 明天 14:00-16:00
+  - 下載參考論文
+  - 整理重點摘要 12/28
+## 第二階段：簡報製作 12/30-1/2
+- 完成架構草稿 12/30 20:00"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px">
+        <span class="fl" style="margin:0">預覽拆解結果（可點擊改層級或編輯標題）</span>
+        <button type="button" class="btn" id="btn-si-parse" style="font-size:11px;padding:4px 10px">↻ 重新解析</button>
+      </div>
+      <div id="si-preview" class="si-preview-list">
+        <div style="padding:14px;text-align:center;color:var(--tx-3);font-size:12px">貼上文字後將自動解析層級與時間…</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn mc" data-m="m-smart-import">Cancel</button>
+      <button class="btn btn-primary" id="btn-si-commit">匯入全部</button>
+    </div>
+  </div>
+</div>
 <!-- ═══ SETTINGS DRAWER (Toggle Bar) ══════════════════════════════════════ -->
 <div id="settings-drawer" class="settings-drawer">
   <div class="settings-drawer-header">
@@ -4386,6 +4601,391 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('focus', function () {
     if (isUnlocked()) initDb(false);
   });
+});
+
+// ─── Smart Rule-Based Plan Importer (No API Key) ──────────────────────────
+var _siLevels = ['vision', 'objective', 'project', 'milestone', 'task', 'action'];
+var _siLevelLabels = {
+  vision: 'Vision 願景',
+  objective: 'Objective 目標',
+  project: 'Project 專案',
+  milestone: 'Milestone 里程碑',
+  task: 'Task 任務',
+  action: 'Action 行動'
+};
+var _siParsedItems = [];
+
+function _siPad2(n) { return n < 10 ? '0' + n : '' + n; }
+function _siFmtDateObj(d) {
+  return d.getFullYear() + '-' + _siPad2(d.getMonth() + 1) + '-' + _siPad2(d.getDate());
+}
+function _siNormalizeDate(y, m, d, baseDateStr) {
+  var base = new Date((baseDateStr || today()) + 'T12:00:00');
+  var yr = y ? parseInt(y, 10) : base.getFullYear();
+  var mo = parseInt(m, 10);
+  var da = parseInt(d, 10);
+  if (mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+  if (!y) {
+    var cand = new Date(yr, mo - 1, da, 12, 0, 0);
+    if (cand.getTime() - base.getTime() < -180 * 86400000) yr += 1;
+  }
+  return yr + '-' + _siPad2(mo) + '-' + _siPad2(da);
+}
+
+function _siExtractDatesTimes(raw, baseDateStr) {
+  var text = raw;
+  var startDate = '', endDate = '', startTime = '', endTime = '', status = 'todo';
+
+  // Completion marker
+  if (/^\s*(\[[xX✓✔]\]|[✓✔]|已完成[:：\s]*)/.test(text)) {
+    status = 'done';
+    text = text.replace(/^\s*(\[[xX✓✔]\]|[✓✔]|已完成[:：\s]*)/, '');
+  } else {
+    text = text.replace(/^\s*\[\s*\]\s*/, '');
+  }
+
+  // Time range: 14:00-16:30 or 14:00~16:30
+  var trRe = /\b(\d{1,2}):(\d{2})\s*[-~～至到]\s*(\d{1,2}):(\d{2})\b/;
+  var trM = text.match(trRe);
+  if (trM) {
+    startTime = _siPad2(parseInt(trM[1], 10)) + ':' + trM[2];
+    endTime = _siPad2(parseInt(trM[3], 10)) + ':' + trM[4];
+    text = text.replace(trM[0], ' ');
+  } else {
+    var t1Re = /\b(\d{1,2}):(\d{2})\b/;
+    var t1M = text.match(t1Re);
+    if (t1M) {
+      startTime = _siPad2(parseInt(t1M[1], 10)) + ':' + t1M[2];
+      text = text.replace(t1M[0], ' ');
+    } else {
+      var zhTimeRe = /(早上|上午|中午|下午|晚上)?\s*(\d{1,2})\s*[點時](半|\d{1,2}分?)?/;
+      var ztM = text.match(zhTimeRe);
+      if (ztM) {
+        var hr = parseInt(ztM[2], 10);
+        var per = ztM[1] || '';
+        if ((per === '下午' || per === '晚上') && hr < 12) hr += 12;
+        if (per === '中午' && hr < 11) hr += 12;
+        var mn = '00';
+        if (ztM[3] === '半') mn = '30';
+        else if (ztM[3]) mn = _siPad2(parseInt(ztM[3], 10));
+        startTime = _siPad2(hr) + ':' + mn;
+        text = text.replace(ztM[0], ' ');
+      }
+    }
+  }
+
+  // Date range: YYYY-MM-DD ~ YYYY-MM-DD or MM/DD - MM/DD or M月D日-M月D日
+  var drFullRe = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*[-~～至到]\s*(?:(\d{4})[\/\-])?(\d{1,2})[\/\-](\d{1,2})/;
+  var drShortRe = /\b(\d{1,2})[\/\-](\d{1,2})\s*[-~～至到]\s*(\d{1,2})[\/\-](\d{1,2})\b/;
+  var drZhRe = /(\d{1,2})月(\d{1,2})[日號]?\s*[-~～至到]\s*(?:(\d{1,2})月)?(\d{1,2})[日號]?/;
+
+  var mFull = text.match(drFullRe);
+  var mShort = !mFull && text.match(drShortRe);
+  var mZh = !mFull && !mShort && text.match(drZhRe);
+
+  if (mFull) {
+    startDate = _siNormalizeDate(mFull[1], mFull[2], mFull[3], baseDateStr);
+    endDate = _siNormalizeDate(mFull[4] || mFull[1], mFull[5], mFull[6], baseDateStr);
+    text = text.replace(mFull[0], ' ');
+  } else if (mShort) {
+    startDate = _siNormalizeDate(null, mShort[1], mShort[2], baseDateStr);
+    var sYr = startDate ? parseInt(startDate.slice(0, 4), 10) : new Date().getFullYear();
+    var eMo = parseInt(mShort[3], 10), sMo = parseInt(mShort[1], 10);
+    endDate = _siNormalizeDate(eMo < sMo ? sYr + 1 : sYr, mShort[3], mShort[4], baseDateStr);
+    text = text.replace(mShort[0], ' ');
+  } else if (mZh) {
+    startDate = _siNormalizeDate(null, mZh[1], mZh[2], baseDateStr);
+    var sYr2 = startDate ? parseInt(startDate.slice(0, 4), 10) : new Date().getFullYear();
+    var eMo2 = parseInt(mZh[3] || mZh[1], 10), sMo2 = parseInt(mZh[1], 10);
+    endDate = _siNormalizeDate(eMo2 < sMo2 ? sYr2 + 1 : sYr2, eMo2, mZh[4], baseDateStr);
+    text = text.replace(mZh[0], ' ');
+  } else {
+    var dFullRe = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/;
+    var dShortRe = /(?:^|\s)(\d{1,2})\/(\d{1,2})(?=\s|$|[,，。\)）])/;
+    var dZhRe = /(\d{1,2})月(\d{1,2})[日號]?/;
+    var d1 = text.match(dFullRe);
+    var d2 = !d1 && text.match(dShortRe);
+    var d3 = !d1 && !d2 && text.match(dZhRe);
+    if (d1) {
+      startDate = _siNormalizeDate(d1[1], d1[2], d1[3], baseDateStr);
+      text = text.replace(d1[0], ' ');
+    } else if (d2) {
+      startDate = _siNormalizeDate(null, d2[1], d2[2], baseDateStr);
+      text = text.replace(d2[0], ' ');
+    } else if (d3) {
+      startDate = _siNormalizeDate(null, d3[1], d3[2], baseDateStr);
+      text = text.replace(d3[0], ' ');
+    } else {
+      // Relative dates: 今天, 明天, 後天, 下週一...
+      var base = new Date((baseDateStr || today()) + 'T12:00:00');
+      var relM = text.match(/(大後天|後天|明天|明日|今天|今日)/);
+      if (relM) {
+        var off = { '今天': 0, '今日': 0, '明天': 1, '明日': 1, '後天': 2, '大後天': 3 }[relM[1]] || 0;
+        base.setDate(base.getDate() + off);
+        startDate = _siFmtDateObj(base);
+        text = text.replace(relM[0], ' ');
+      } else {
+        var wkM = text.match(/(下週|下周|這週|這周|本週|本周|週|周)([一二三四五六日天])/);
+        if (wkM) {
+          var wdMap = { '日': 0, '天': 0, '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6 };
+          var targetWd = wdMap[wkM[2]];
+          var curWd = base.getDay();
+          var diff = targetWd - curWd;
+          if (wkM[1] === '下週' || wkM[1] === '下周') {
+            diff += (diff <= 0 ? 7 : 7);
+          } else if (diff < 0) {
+            diff += 7;
+          }
+          base.setDate(base.getDate() + diff);
+          startDate = _siFmtDateObj(base);
+          text = text.replace(wkM[0], ' ');
+        }
+      }
+    }
+  }
+
+  if (startDate && !endDate) endDate = startDate;
+  text = text.replace(/\s{2,}/g, ' ').replace(/^[\s,，、:：\-–—]+|[\s,，、:：\-–—]+$/g, '').trim();
+  return { title: text, startDate: startDate, endDate: endDate, startTime: startTime, endTime: endTime, status: status };
+}
+
+function parseSmartPlan(rawText, anchorType, baseDateStr) {
+  var lines = (rawText || '').split(/\r?\n/);
+  var anchorIdx = anchorType === 'none' ? -1 : _siLevels.indexOf(anchorType);
+  var startIdx = Math.min(_siLevels.length - 1, anchorIdx + 1);
+
+  var parsed = [];
+  var rawNodes = [];
+
+  lines.forEach(function (orig) {
+    var line = orig.replace(/\t/g, '  ');
+    if (!line.trim()) return;
+
+    var trimmed = line.trim();
+    var indentSpaces = line.length - line.replace(/^ +/, '').length;
+    var depth = -1;
+    var clean = trimmed;
+
+    // 1. Markdown headings (#, ##, ###)
+    var hM = trimmed.match(/^(#{1,5})\s+(.+)$/);
+    if (hM) {
+      depth = hM[1].length - 1;
+      clean = hM[2];
+    }
+    // 2. Bracketed section headers 【...】
+    else if (/^【[^】]+】/.test(trimmed)) {
+      depth = 0;
+      clean = trimmed.replace(/^【([^】]+)】\s*/, '$1 ');
+    }
+    // 3. Chinese numerals 一、 / （一）
+    else if (/^[一二三四五六七八九十]+、\s*/.test(trimmed)) {
+      depth = 0;
+      clean = trimmed.replace(/^[一二三四五六七八九十]+、\s*/, '');
+    }
+    else if (/^[（\(][一二三四五六七八九十]+\)[）\s]*/.test(trimmed)) {
+      depth = 1;
+      clean = trimmed.replace(/^[（\(][一二三四五六七八九十]+[）\)]\s*/, '');
+    }
+    // 4. Numbered list or bullets
+    else if (/^(\d+[\.\)）、]|[-*•→□])\s+/.test(trimmed)) {
+      var hasHeadings = rawNodes.some(function (n) { return n.kind === 'heading'; });
+      depth = Math.floor(indentSpaces / 2) + (hasHeadings ? 1 : 0);
+      clean = trimmed.replace(/^(\d+[\.\)）、]|[-*•→□])\s+/, '');
+    }
+    // 5. Plain text line (check trailing colon grouping or indentation)
+    else {
+      var hasHeadings2 = rawNodes.some(function (n) { return n.kind === 'heading'; });
+      if (/[:：]$/.test(trimmed)) {
+        depth = Math.floor(indentSpaces / 2) + (hasHeadings2 ? 1 : 0);
+        clean = trimmed.replace(/[:：]$/, '');
+        rawNodes.push({ depth: depth, text: clean, kind: 'group' });
+        return;
+      }
+      var prev = rawNodes[rawNodes.length - 1];
+      if (prev && prev.kind === 'group') {
+        depth = prev.depth + 1;
+      } else {
+        depth = Math.floor(indentSpaces / 2) + (hasHeadings2 ? 1 : 0);
+      }
+    }
+
+    rawNodes.push({ depth: depth, text: clean, kind: hM ? 'heading' : 'item' });
+  });
+
+  if (!rawNodes.length) return [];
+
+  var minDepth = rawNodes.reduce(function (m, n) { return Math.min(m, n.depth); }, rawNodes[0].depth);
+  rawNodes.forEach(function (n) {
+    var relDepth = Math.max(0, n.depth - minDepth);
+    var lvlIdx = Math.min(_siLevels.length - 1, startIdx + relDepth);
+    var meta = _siExtractDatesTimes(n.text, baseDateStr);
+    if (!meta.title) return;
+    parsed.push({
+      level: _siLevels[lvlIdx],
+      title: meta.title,
+      startDate: meta.startDate,
+      endDate: meta.endDate,
+      startTime: meta.startTime,
+      endTime: meta.endTime,
+      status: meta.status
+    });
+  });
+
+  return parsed;
+}
+
+function populateSmartAnchorSelect() {
+  var sel = document.getElementById('si-anchor');
+  if (!sel) return;
+  var opts = '<option value="none:">頂層（從 Vision 開始建立）</option>';
+  getVisions().forEach(function (v) {
+    opts += '<option value="vision:' + v.id + '">[Vision] ' + esc(v.title) + '</option>';
+  });
+  getObjectives().forEach(function (o) {
+    opts += '<option value="objective:' + o.id + '">[Objective] ' + esc(o.title) + '</option>';
+  });
+  getProjects().forEach(function (p) {
+    opts += '<option value="project:' + p.id + '">[Project] ' + esc(p.title) + '</option>';
+  });
+  getMilestones().forEach(function (m) {
+    opts += '<option value="milestone:' + m.id + '">[Milestone] ' + esc(m.title) + '</option>';
+  });
+  getTasks().forEach(function (t) {
+    opts += '<option value="task:' + t.id + '">[Task] ' + esc(t.title) + '</option>';
+  });
+  sel.innerHTML = opts;
+}
+
+function renderSmartPreview() {
+  var box = document.getElementById('si-preview');
+  if (!box) return;
+  if (!_siParsedItems.length) {
+    box.innerHTML = '<div style="padding:14px;text-align:center;color:var(--tx-3);font-size:12px">貼上文字後將自動解析層級與時間…</div>';
+    return;
+  }
+  box.innerHTML = _siParsedItems.map(function (it, idx) {
+    var lvlOpts = _siLevels.map(function (lv) {
+      return '<option value="' + lv + '"' + (it.level === lv ? ' selected' : '') + '>' + _siLevelLabels[lv] + '</option>';
+    }).join('');
+    var timeTag = '';
+    if (it.startDate || it.startTime) {
+      var dStr = it.startDate ? (it.endDate && it.endDate !== it.startDate ? fmtDate(it.startDate) + '–' + fmtDate(it.endDate) : fmtDate(it.startDate)) : '';
+      var tStr = it.startTime ? (it.endTime ? it.startTime + '–' + it.endTime : it.startTime) : '';
+      timeTag = '<span class="si-meta-tag">' + [dStr, tStr].filter(Boolean).join(' ') + '</span>';
+    }
+    var indentPx = Math.max(0, _siLevels.indexOf(it.level)) * 10;
+    return '<div class="si-row" style="padding-left:' + (8 + indentPx) + 'px">' +
+      '<select class="si-lvl-sel" data-si-idx="' + idx + '">' + lvlOpts + '</select>' +
+      '<input class="si-title-inp" data-si-title="' + idx + '" value="' + esc(it.title) + '">' +
+      timeTag +
+      '<button type="button" class="si-del-btn" data-si-del="' + idx + '" title="移除">✕</button>' +
+      '</div>';
+  }).join('');
+
+  box.querySelectorAll('[data-si-idx]').forEach(function (el) {
+    el.addEventListener('change', function () {
+      var i = parseInt(el.dataset.siIdx, 10);
+      if (_siParsedItems[i]) { _siParsedItems[i].level = el.value; renderSmartPreview(); }
+    });
+  });
+  box.querySelectorAll('[data-si-title]').forEach(function (el) {
+    el.addEventListener('input', function () {
+      var i = parseInt(el.dataset.siTitle, 10);
+      if (_siParsedItems[i]) _siParsedItems[i].title = el.value;
+    });
+  });
+  box.querySelectorAll('[data-si-del]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var i = parseInt(el.dataset.siDel, 10);
+      _siParsedItems.splice(i, 1);
+      renderSmartPreview();
+    });
+  });
+}
+
+function runSmartParse() {
+  var anchorVal = (document.getElementById('si-anchor') || {}).value || 'none:';
+  var anchorType = anchorVal.split(':')[0] || 'none';
+  var baseDate = (document.getElementById('si-base-date') || {}).value || today();
+  var text = (document.getElementById('si-text') || {}).value || '';
+  _siParsedItems = parseSmartPlan(text, anchorType, baseDate);
+  renderSmartPreview();
+}
+
+function commitSmartImport() {
+  if (!_siParsedItems.length) {
+    showToastMsg('請先輸入計畫文字');
+    return;
+  }
+  var anchorVal = (document.getElementById('si-anchor') || {}).value || 'none:';
+  var parts = anchorVal.split(':');
+  var anchorType = parts[0], anchorId = parts[1] || null;
+
+  var ctx = { vision: null, objective: null, project: null, milestone: null, task: null };
+  if (anchorType !== 'none' && anchorId) {
+    ctx[anchorType] = anchorId;
+    if (anchorType === 'task' && store.tasks[anchorId]) {
+      var tObj = store.tasks[anchorId];
+      ctx.milestone = tObj.parentId || null;
+      if (ctx.milestone && store.milestones[ctx.milestone]) {
+        ctx.project = store.milestones[ctx.milestone].parentId || store.milestones[ctx.milestone].projectId || null;
+      }
+    } else if (anchorType === 'milestone' && store.milestones[anchorId]) {
+      ctx.project = store.milestones[anchorId].parentId || store.milestones[anchorId].projectId || null;
+    }
+  }
+
+  var count = 0;
+  _siParsedItems.forEach(function (it) {
+    var title = (it.title || '').trim();
+    if (!title) return;
+    var lv = it.level;
+    var newId = null;
+    if (lv === 'vision') {
+      newId = createVision(title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      ctx.vision = newId; ctx.objective = null; ctx.project = null; ctx.milestone = null; ctx.task = null;
+    } else if (lv === 'objective') {
+      newId = createObjective(ctx.vision, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      ctx.objective = newId; ctx.project = null; ctx.milestone = null; ctx.task = null;
+    } else if (lv === 'project') {
+      newId = createProject(ctx.objective, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      ctx.project = newId; ctx.milestone = null; ctx.task = null;
+    } else if (lv === 'milestone') {
+      newId = createMilestone(ctx.project, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      ctx.milestone = newId; ctx.task = null;
+    } else if (lv === 'task') {
+      newId = createTask(ctx.milestone || ctx.project, title, '', it.startDate, it.endDate, it.startTime, it.endTime);
+      ctx.task = newId;
+    } else if (lv === 'action') {
+      newId = createAction(ctx.task, title, '', it.startDate, it.endDate, it.startTime, it.endTime, it.status || 'todo');
+    }
+    if (newId) count++;
+  });
+
+  closeModal('m-smart-import');
+  render();
+  showToastMsg('已成功匯入 ' + count + ' 個項目');
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  var btnOpen = document.getElementById('btn-smart-import');
+  if (btnOpen) btnOpen.addEventListener('click', function () {
+    populateSmartAnchorSelect();
+    var bd = document.getElementById('si-base-date');
+    if (bd && !bd.value) bd.value = today();
+    runSmartParse();
+    openModal('m-smart-import');
+  });
+  var siText = document.getElementById('si-text');
+  if (siText) siText.addEventListener('input', runSmartParse);
+  var siAnchor = document.getElementById('si-anchor');
+  if (siAnchor) siAnchor.addEventListener('change', runSmartParse);
+  var siBase = document.getElementById('si-base-date');
+  if (siBase) siBase.addEventListener('change', runSmartParse);
+  var btnParse = document.getElementById('btn-si-parse');
+  if (btnParse) btnParse.addEventListener('click', runSmartParse);
+  var btnCommit = document.getElementById('btn-si-commit');
+  if (btnCommit) btnCommit.addEventListener('click', commitSmartImport);
 });
 
 </script>
